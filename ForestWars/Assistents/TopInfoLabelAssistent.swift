@@ -22,7 +22,7 @@ final class TopInfoLabelAssistent: UIView {
     
     private let unitsTitleLabel: UILabel = {
         let label = UILabel()
-        label.text = Constants.Text.topInfoLabelUnitsTitle
+        label.text = LocalizedStrings.topInfoLabelUnitsTitle
         label.font = UIFont.boldSystemFont(ofSize: Constants.InfoLabel.titleFontSize)
         label.textColor = .label
         label.textAlignment = .left
@@ -43,7 +43,7 @@ final class TopInfoLabelAssistent: UIView {
     
     private let buildingsTitleLabel: UILabel = {
         let label = UILabel()
-        label.text = Constants.Text.topInfoLabelBuildingsTitle
+        label.text = LocalizedStrings.topInfoLabelBuildingsTitle
         label.font = UIFont.boldSystemFont(ofSize: Constants.InfoLabel.titleFontSize)
         label.textColor = .label
         label.textAlignment = .left

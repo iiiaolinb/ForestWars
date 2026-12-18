@@ -87,7 +87,7 @@ class ButtonAssistent: UIButton {
     //MARK: - Public
     
     func reloadButtonForPlayerTurn(_ isPlayerTurn: Bool) {
-        let title = isPlayerTurn ? Constants.Text.nextButtonTitle : Constants.Text.waitingButtonTitle
+        let title = isPlayerTurn ? LocalizedStrings.nextButtonTitle : LocalizedStrings.waitingButtonTitle
         let imageName = isPlayerTurn ? Constants.SystemImages.nextIcon : Constants.SystemImages.waitingIcon
         if #available(iOS 26.0, *) {
             setupGlassButton(title: title, imageName: imageName)

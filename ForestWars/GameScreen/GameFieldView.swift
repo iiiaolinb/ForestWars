@@ -16,6 +16,8 @@ final class GameFieldView: UIView {
     // MARK: - Private
     private var cells: [[CustomSquareButton]] = []
     private var buttonSize: CGFloat = 0
+    private let gridWidth: Int
+    private let gridHeight: Int
     
     private let stackView: UIStackView = {
         let stack = UIStackView()
@@ -28,13 +30,15 @@ final class GameFieldView: UIView {
     }()
     
     // MARK: - Init
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    init(columns: Int, rows: Int) {
+        gridWidth = columns
+        gridHeight = rows
+        super.init(frame: .zero)
         setupView()
     }
+    
     required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        setupView()
+        fatalError("init(coder:) has not been implemented")
     }
     
     private func setupView() {
@@ -62,9 +66,7 @@ final class GameFieldView: UIView {
     
     // MARK: - Grid creation
     private func createGrid() {
-        let gridWidth = Constants.GameField.gridWidth
-        let gridHeight = Constants.GameField.gridHeight
-        buttonSize = Constants.GameField.calculateButtonSize(for: bounds.size)
+        buttonSize = Constants.GameField.calculateButtonSize(for: bounds.size, columns: gridWidth, rows: gridHeight)
         cells = []
         
         for row in 0..<gridHeight {
@@ -108,8 +110,8 @@ final class GameFieldView: UIView {
     func resetField() {
         // Сброс только визуального состояния ячеек
         // Логика генерации новых ячеек теперь в ViewModel
-        for row in 0..<Constants.GameField.gridHeight {
-            for column in 0..<Constants.GameField.gridWidth {
+        for row in 0..<gridHeight {
+            for column in 0..<gridWidth {
                 let cell = cells[row][column]
                 cell.setSelected(false)
             }
@@ -119,8 +121,8 @@ final class GameFieldView: UIView {
     func getSelectedCells() -> [(row: Int, column: Int, cell: CustomSquareButton)] {
         var selectedCells: [(row: Int, column: Int, cell: CustomSquareButton)] = []
         
-        for row in 0..<Constants.GameField.gridHeight {
-            for column in 0..<Constants.GameField.gridWidth {
+        for row in 0..<gridHeight {
+            for column in 0..<gridWidth {
                 let cell = cells[row][column]
                 if cell.isSelected {
                     selectedCells.append((row: row, column: column, cell: cell))
@@ -151,9 +153,10 @@ final class GameFieldView: UIView {
     
     func addCellWithAppearAnimation(row: Int, column: Int) {
         guard let cell = getCell(at: row, column: column) else { return }
+        cell.layer.removeAllAnimations()
         cell.transform = CGAffineTransform(scaleX: 0.1, y: 0.1)
         cell.alpha = 0.0
-        let delay = 0.015 * Double(row * Constants.GameField.gridWidth + column)
+        let delay = 0.015 * Double(row * gridWidth + column)
         UIView.animate(
             withDuration: 0.36,
             delay: delay,
@@ -172,14 +175,14 @@ final class GameFieldView: UIView {
 // MARK: - CustomSquareButtonDelegate
 extension GameFieldView: CustomSquareButtonDelegate {
     func customSquareButtonTapped(_ button: CustomSquareButton) {
-        let row = button.tag / Constants.GameField.gridWidth
-        let column = button.tag % Constants.GameField.gridWidth
+        let row = button.tag / gridWidth
+        let column = button.tag % gridWidth
         delegate?.gameFieldCellTapped(at: row, column: column, cell: button)
     }
     
     func customSquareButtonDoubleTapped(_ button: CustomSquareButton) {
-        let row = button.tag / Constants.GameField.gridWidth
-        let column = button.tag % Constants.GameField.gridWidth
+        let row = button.tag / gridWidth
+        let column = button.tag % gridWidth
         delegate?.gameFieldCellDoubleTapped(at: row, column: column, cell: button)
     }
     

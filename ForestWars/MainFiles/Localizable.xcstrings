@@ -1,0 +1,209 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "alert.error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Error" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Ошибка" } }
+      }
+    },
+    "alert.ok" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "OK" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "ОК" } }
+      }
+    },
+    "app.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Forest Wars" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Forest Wars" } }
+      }
+    },
+    "cell.ally" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ally" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Союзник" } }
+      }
+    },
+    "cell.deselected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "DESELECTED" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "ОТМЕНЕНА" } }
+      }
+    },
+    "cell.enemy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enemy" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Враг" } }
+      }
+    },
+    "cell.neutral" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Neutral" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Нейтральный" } }
+      }
+    },
+    "cell.selected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "SELECTED" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "ВЫБРАНА" } }
+      }
+    },
+    "error.gameNotReady" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The game is not ready to start" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Игра не готова к запуску" } }
+      }
+    },
+    "error.profileUnavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Profile is unavailable" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Профиль недоступен" } }
+      }
+    },
+    "error.settingsUnavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings are unavailable" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Настройки недоступны" } }
+      }
+    },
+    "game.buildings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Buildings:" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Строения:" } }
+      }
+    },
+    "game.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Закрыть" } }
+      }
+    },
+    "game.finish" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Finish" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Завершить" } }
+      }
+    },
+    "game.next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Next" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Дальше" } }
+      }
+    },
+    "game.over" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Game over" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Конец игры" } }
+      }
+    },
+    "game.reset" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reset" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сброс" } }
+      }
+    },
+    "game.units" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Units:" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Юниты:" } }
+      }
+    },
+    "game.wait" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Wait" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Ждите" } }
+      }
+    },
+    "profile.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Player profile information will appear here" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Здесь будет информация о профиле игрока" } }
+      }
+    },
+    "profile.headline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "User profile" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Профиль игрока" } }
+      }
+    },
+    "settings.columns" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Number of columns" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Количество столбцов" } }
+      }
+    },
+    "settings.fieldSize" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Field size: " } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Размер игрового поля: " } }
+      }
+    },
+    "settings.rows" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Number of rows" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Количество строк" } }
+      }
+    },
+    "settings.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сохранить" } }
+      }
+    },
+    "start.exit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Exit" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Выход" } }
+      }
+    },
+    "start.game" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start game" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Начать игру" } }
+      }
+    },
+    "start.profile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Profile" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Профиль" } }
+      }
+    },
+    "start.settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Настройки" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

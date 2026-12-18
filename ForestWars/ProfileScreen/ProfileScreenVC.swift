@@ -14,7 +14,7 @@ class ProfileScreenVC: UIViewController {
     // MARK: - UI Setup
     private func setupUI() {
         view.backgroundColor = .systemBackground
-        title = "Profile"
+        title = LocalizedStrings.profileTitle
         
         setupNavigationBar()
         setupProfileContent()
@@ -31,13 +31,13 @@ class ProfileScreenVC: UIViewController {
     
     private func setupProfileContent() {
         let titleLabel = UILabel()
-        titleLabel.text = "Users profile"
+        titleLabel.text = LocalizedStrings.profileHeadline
         titleLabel.font = UIFont.systemFont(ofSize: 24, weight: .bold)
         titleLabel.textAlignment = .center
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         
         let descriptionLabel = UILabel()
-        descriptionLabel.text = "Здесь будет информация о профиле игрока"
+        descriptionLabel.text = LocalizedStrings.profileDescription
         descriptionLabel.font = UIFont.systemFont(ofSize: 16)
         descriptionLabel.textAlignment = .center
         descriptionLabel.textColor = .secondaryLabel

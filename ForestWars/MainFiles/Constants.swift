@@ -125,6 +125,8 @@ struct Constants {
         static let closeIcon = "xmark.circle.fill"
         static let nextIcon = "arrow.forward"
         static let waitingIcon = "hourglass.bottomhalf.fill"
+        static let finishIcon = "flag.checkered"
+        static let saveIcon = "checkmark"
         
         // Top info label icons
         static let infoLabelIconLeft = "square.grid.3x3.fill"
@@ -163,8 +165,6 @@ struct Constants {
     
     // MARK: - Game Field Properties
     struct GameField {
-        static let gridWidth: Int = 4
-        static let gridHeight: Int = 8
         static let cellSpacing: CGFloat = 8
         static let fieldMargin: CGFloat = 20
         
@@ -174,16 +174,16 @@ struct Constants {
         static let horizontalMargin: CGFloat = 20
         
         // Метод для расчета размера кнопки на основе доступного пространства
-        static func calculateButtonSize(for screenSize: CGSize) -> CGFloat {
+        static func calculateButtonSize(for screenSize: CGSize, columns: Int, rows: Int) -> CGFloat {
             let availableWidth = screenSize.width - (horizontalMargin * 2)
             let availableHeight = screenSize.height - topMargin - bottomMargin
             
             // Рассчитываем размер кнопки с учетом промежутков между ячейками
-            let horizontalSpacing = CGFloat(gridWidth - 1) * cellSpacing
-            let verticalSpacing = CGFloat(gridHeight - 1) * cellSpacing
+            let horizontalSpacing = CGFloat(columns - 1) * cellSpacing
+            let verticalSpacing = CGFloat(rows - 1) * cellSpacing
             
-            let maxButtonWidth = (availableWidth - horizontalSpacing) / CGFloat(gridWidth)
-            let maxButtonHeight = (availableHeight - verticalSpacing) / CGFloat(gridHeight)
+            let maxButtonWidth = (availableWidth - horizontalSpacing) / CGFloat(columns)
+            let maxButtonHeight = (availableHeight - verticalSpacing) / CGFloat(rows)
             
             // Выбираем минимальный размер для квадратных кнопок
             let buttonSize = min(maxButtonWidth, maxButtonHeight)
@@ -196,19 +196,6 @@ struct Constants {
     // MARK: - Text Properties
     struct Text {
         static let defaultNumber = "123"
-        static let enemyType = "Враг"
-        static let allyType = "Союзник"
-        static let neutralType = "Нейтральный"
-        static let selectedState = "ВЫБРАНА"
-        static let deselectedState = "ОТМЕНЕНА"
-        
-        static let resetButtonTitle = "Reset"
-        static let closeButtonTitle = "Close"
-        static let nextButtonTitle = "Next"
-        static let waitingButtonTitle = "Wait"
-        
-        static let topInfoLabelUnitsTitle = "Units:"
-        static let topInfoLabelBuildingsTitle = "Buildings:"
     }
     
     struct GameLogic {

@@ -5,6 +5,7 @@ class StartScreen: UIViewController {
     // MARK: - Properties
     private var buttonsStackView: UIStackView!
     private let viewModel: StartScreenVMProtocol
+    private let fieldSize = GameFieldSizeStore()
     
     // MARK: - Initialization
     init(viewModel: StartScreenVMProtocol = StartScreenVM()) {
@@ -30,7 +31,7 @@ class StartScreen: UIViewController {
     
     private func setupUI() {
         view.backgroundColor = .systemBackground
-        title = "Forest Wars"
+        title = LocalizedStrings.appTitle
         
         setupTitleLabel()
         setupButtons()
@@ -39,7 +40,7 @@ class StartScreen: UIViewController {
     
     private func setupTitleLabel() {
         let titleLabel = UILabel()
-        titleLabel.text = "Forest Wars"
+        titleLabel.text = LocalizedStrings.appTitle
         titleLabel.font = UIFont.systemFont(ofSize: 32, weight: .bold)
         titleLabel.textAlignment = .center
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -54,16 +55,16 @@ class StartScreen: UIViewController {
     
     private func setupButtons() {
         // Создаем кнопки с помощью ButtonAssistant
-        let startGameButton = ButtonAssistent(title: "Start game", imageName: "play.fill")
+        let startGameButton = ButtonAssistent(title: LocalizedStrings.startGameButtonTitle, imageName: "play.fill")
         startGameButton.addTarget(self, action: #selector(startGameTapped), for: .touchUpInside)
         
-        let settingsButton = ButtonAssistent(title: "Settings", imageName: "gear")
+        let settingsButton = ButtonAssistent(title: LocalizedStrings.settingsTitle, imageName: "gear")
         settingsButton.addTarget(self, action: #selector(settingsTapped), for: .touchUpInside)
         
-        let profileButton = ButtonAssistent(title: "Profile", imageName: "person.fill")
+        let profileButton = ButtonAssistent(title: LocalizedStrings.profileTitle, imageName: "person.fill")
         profileButton.addTarget(self, action: #selector(profileTapped), for: .touchUpInside)
         
-        let exitButton = ButtonAssistent(title: "Exit", imageName: "xmark.circle.fill")
+        let exitButton = ButtonAssistent(title: LocalizedStrings.exitButtonTitle, imageName: "xmark.circle.fill")
         exitButton.addTarget(self, action: #selector(exitTapped), for: .touchUpInside)
         
         // Создаем вертикальный стек с кнопками
@@ -106,7 +107,7 @@ class StartScreen: UIViewController {
 // MARK: - StartScreenVMDelegate
 extension StartScreen: StartScreenVMDelegate {
     func navigateToGame() {
-        let gameVC = GameScreenVC()
+        let gameVC = GameScreenVC(fieldSize: fieldSize)
         let navigationController = UINavigationController(rootViewController: gameVC)
         
         // Отключаем возможность закрытия смахиванием вниз
@@ -116,7 +117,7 @@ extension StartScreen: StartScreenVMDelegate {
     }
     
     func navigateToSettings() {
-        let settingsVC = SettingsScreenVC()
+        let settingsVC = SettingsScreenVC(fieldSize: fieldSize)
         let navigationController = UINavigationController(rootViewController: settingsVC)
         present(navigationController, animated: true)
     }
@@ -134,11 +135,11 @@ extension StartScreen: StartScreenVMDelegate {
     
     func showError(_ message: String) {
         let alert = UIAlertController(
-            title: "Ошибка",
+            title: LocalizedStrings.errorTitle,
             message: message,
             preferredStyle: .alert
         )
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        alert.addAction(UIAlertAction(title: LocalizedStrings.okButtonTitle, style: .default))
         present(alert, animated: true)
     }
 }

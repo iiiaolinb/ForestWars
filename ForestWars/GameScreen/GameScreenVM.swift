@@ -27,8 +27,8 @@ class GameScreenVM {
     weak var delegate: GameScreenVMDelegate?
     
     private var gameField: [[GameCell]] = []
-    private let gridWidth: Int = Constants.GameField.gridWidth
-    private let gridHeight: Int = Constants.GameField.gridHeight
+    private let gridWidth: Int
+    private let gridHeight: Int
     
     // Отслеживание центральной выбранной ячейки
     private var currentSelectedCellPosition: (row: Int, column: Int)?
@@ -42,9 +42,13 @@ class GameScreenVM {
         }
     }
     
+    /// Игра завершена, если у одной из сторон не осталось ни юнитов, ни строений
+    private(set) var isGameOver = false
+    
     // MARK: - Initialization
-    init() {
-        // Инициализация будет вызвана из GameScreenVC после настройки UI
+    init(columns: Int, rows: Int) {
+        gridWidth = columns
+        gridHeight = rows
     }
     
     // MARK: - Public Methods
@@ -79,6 +83,7 @@ class GameScreenVM {
             }
         }
         
+        isGameOver = false
         delegate?.didResetField()
         updateSelectedCellsCount()
         saveGameState()
@@ -86,6 +91,7 @@ class GameScreenVM {
     
     /// Обработка нажатия на ячейку
     func cellTapped(at row: Int, column: Int) {
+        guard !isGameOver else { return }
         guard isValidPosition(row: row, column: column) else { return }
         guard isValidTurnsCell(row: row, column: column) else { return }
         
@@ -127,6 +133,7 @@ class GameScreenVM {
     }
     
     func cellDoubleTapped(at row: Int, column: Int) {
+        guard !isGameOver else { return }
         guard isValidTurnsCell(row: row, column: column) else { return }
         upgradeBuildings(in: row, column: column)
         delegate?.didStartDoubleTapExplosionAnimation(at: row, column: column)
@@ -192,11 +199,11 @@ class GameScreenVM {
     private func getTypeString(for type: CellType) -> String {
         switch type {
         case .enemy:
-            return Constants.Text.enemyType
+            return LocalizedStrings.enemyType
         case .ally:
-            return Constants.Text.allyType
+            return LocalizedStrings.allyType
         case .neutral:
-            return Constants.Text.neutralType
+            return LocalizedStrings.neutralType
         }
     }
     
@@ -271,10 +278,12 @@ class GameScreenVM {
     }
     
     func toggleNextTurn() {
+        guard !isGameOver else { return }
         isMyTurn.toggle()
     }
     
     func addUnitsToBuildings() {
+        guard !isGameOver else { return }
         let cellsWithBuildings = getAllCellsWithBuildings()
         for (row, column, buildings) in cellsWithBuildings {
             guard let cell = getCell(at: row, column: column) else { continue }
@@ -303,21 +312,20 @@ class GameScreenVM {
     
     /// Создание новой ячейки по координатам с учётом правил
     private func createCellForPosition(row: Int, column: Int) -> GameCell {
-        let startBuildings = Constants.GameLogic.startBuildingCount
-        let centerColumn = gridWidth / 2
+        let rowsPerSide = max(gridHeight / 2, 1)
+        let startBuildings = min(Constants.GameLogic.startBuildingCount, rowsPerSide * gridWidth)
         
         var cellType: CellType = .neutral
         var number = getNumberForCellType(cellType)
         var buildings = 0
         
-        // Верхний край — enemy
-        if isEnemyCell(row: row, column: column, centerColumn: centerColumn, startBuildings: startBuildings) {
+        // Верхний край — enemy, нижний — ally. Строк может быть больше двух,
+        // если строения не влезают в ширину поля.
+        if isStartingBuilding(row: row, column: column, edgeRow: 0, startBuildings: startBuildings) {
             cellType = .enemy
             number = Constants.CellType.enemyNumber
             buildings = 1
-        }
-        // Нижний край — ally
-        else if isAllyCell(row: row, column: column, centerColumn: centerColumn, startBuildings: startBuildings) {
+        } else if isStartingBuilding(row: row, column: column, edgeRow: gridHeight - 1, startBuildings: startBuildings) {
             cellType = .ally
             number = Constants.CellType.allyNumber
             buildings = 1
@@ -333,61 +341,39 @@ class GameScreenVM {
         )
     }
     
-    /// Проверка, является ли ячейка ячейкой врага
-    private func isEnemyCell(row: Int, column: Int, centerColumn: Int, startBuildings: Int) -> Bool {
-        if startBuildings <= gridWidth {
-            // Влезает в одну строку
-            let range = getBuildingColumns(center: centerColumn, count: startBuildings)
-            return row == 0 && range.contains(column)
-        } else {
-            // Переполнение — вторая строка
-            let totalInFirstRow = gridWidth
-            let remaining = startBuildings - totalInFirstRow
-            
-            if row == 0 { return true } // вся первая строка
-            if row == 1 {
-                let range = getBuildingColumns(center: centerColumn, count: remaining)
-                return range.contains(column)
-            }
-            return false
-        }
-    }
-    
-    /// Проверка, является ли ячейка ячейкой союзника
-    private func isAllyCell(row: Int, column: Int, centerColumn: Int, startBuildings: Int) -> Bool {
-        if startBuildings <= gridWidth {
-            let range = getBuildingColumns(center: centerColumn, count: startBuildings)
-            return row == gridHeight - 1 && range.contains(column)
-        } else {
-            let totalInFirstRow = gridWidth
-            let remaining = startBuildings - totalInFirstRow
-            
-            if row == gridHeight - 1 { return true } // вся последняя строка
-            if row == gridHeight - 2 {
-                let range = getBuildingColumns(center: centerColumn, count: remaining)
-                return range.contains(column)
-            }
-            return false
-        }
+    /// Строение стоит у края и занимает столько строк, сколько нужно, чтобы разместить startBuildings
+    private func isStartingBuilding(row: Int, column: Int, edgeRow: Int, startBuildings: Int) -> Bool {
+        guard gridWidth > 0, startBuildings > 0 else { return false }
+        
+        let distanceFromEdge = abs(row - edgeRow)
+        let rowsNeeded = (startBuildings + gridWidth - 1) / gridWidth
+        guard distanceFromEdge < rowsNeeded else { return false }
+        
+        let placedBeforeRow = distanceFromEdge * gridWidth
+        let countInRow = min(gridWidth, startBuildings - placedBeforeRow)
+        return getBuildingColumns(center: gridWidth / 2, count: countInRow).contains(column)
     }
     
     /// Возвращает набор индексов колонок, где должны стоять здания по центру
     private func getBuildingColumns(center: Int, count: Int) -> [Int] {
-        guard count > 0 else { return [] }
+        guard count > 0, gridWidth > 0, center >= 0, center < gridWidth else { return [] }
         
+        let target = min(count, gridWidth)
         var result: [Int] = [center]
         var left = center - 1
         var right = center + 1
         
-        while result.count < count {
+        while result.count < target {
+            let countBefore = result.count
             if left >= 0 {
                 result.append(left)
-                if result.count == count { break }
+                if result.count == target { break }
             }
             if right < gridWidth {
                 result.append(right)
-                if result.count == count { break }
+                if result.count == target { break }
             }
+            if result.count == countBefore { break }
             left -= 1
             right += 1
         }
@@ -620,7 +606,7 @@ class GameScreenVM {
         let newTargetCell = GameCell(
             type: sourceCell.type, // Целевая ячейка принимает тип источника
             number: finalUnits,
-            buildings: targetCell.buildings,
+            buildings: buildingsAfterMove(from: sourceCell.type, to: targetCell),
             imageName: getImageNameForCellType(sourceCell.type),
             isSelected: false
         )
@@ -665,6 +651,24 @@ class GameScreenVM {
                 column: cell.1,
                 isSelected: false)
         }
+        
+        updateGameOverState()
+    }
+    
+    /// Захват чужого строения любого уровня сбрасывает его до 0. Своя клетка уровень не меняет.
+    private func buildingsAfterMove(from sourceType: CellType, to target: GameCell) -> Int {
+        let capturesOpponent = sourceType != target.type && target.type != .neutral
+        if capturesOpponent {
+            return 0
+        }
+        return target.buildings
+    }
+    
+    /// Поражение наступает, когда у стороны одновременно 0 юнитов и 0 строений
+    private func updateGameOverState() {
+        let allyDefeated = getTotalUnits(of: .ally) == 0 && getTotalBuildings(of: .ally) == 0
+        let enemyDefeated = getTotalUnits(of: .enemy) == 0 && getTotalBuildings(of: .enemy) == 0
+        isGameOver = allyDefeated || enemyDefeated
     }
     
     private func upgradeBuildings(in row: Int, column: Int) {

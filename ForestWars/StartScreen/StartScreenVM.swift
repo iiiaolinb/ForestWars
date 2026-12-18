@@ -26,11 +26,11 @@ enum StartScreenError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .gameNotReady:
-            return "Игра не готова к запуску"
+            return LocalizedStrings.gameNotReady
         case .settingsUnavailable:
-            return "Настройки недоступны"
+            return LocalizedStrings.settingsUnavailable
         case .profileUnavailable:
-            return "Профиль недоступен"
+            return LocalizedStrings.profileUnavailable
         }
     }
 }

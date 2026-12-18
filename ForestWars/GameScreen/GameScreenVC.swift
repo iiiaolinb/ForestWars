@@ -3,9 +3,24 @@ import UIKit
 class GameScreenVC: UIViewController {
     
     // MARK: - Properties
-    private let viewModel = GameScreenVM()
-    private let gameFieldView = GameFieldView()
+    private let viewModel: GameScreenVM
+    private let gameFieldView: GameFieldView
+    private let columns: Int
+    private let rows: Int
     private var isGameFieldInitialized = false
+    private var didPresentGameOver = false
+    
+    init(fieldSize: GameFieldSizeStore) {
+        columns = fieldSize.columns
+        rows = fieldSize.rows
+        viewModel = GameScreenVM(columns: columns, rows: rows)
+        gameFieldView = GameFieldView(columns: columns, rows: rows)
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
     
     //MARK: - UI elements
     
@@ -15,7 +30,7 @@ class GameScreenVC: UIViewController {
     
     private let resetButton: ButtonAssistent = {
         let button = ButtonAssistent(
-            title: Constants.Text.resetButtonTitle,
+            title: LocalizedStrings.resetButtonTitle,
             imageName: Constants.SystemImages.resetIcon,
             color: Constants.Colors.resetButtonColor
         )
@@ -25,7 +40,7 @@ class GameScreenVC: UIViewController {
     
     private let closeButton: ButtonAssistent = {
         let button = ButtonAssistent(
-            title: Constants.Text.closeButtonTitle,
+            title: LocalizedStrings.closeButtonTitle,
             imageName: Constants.SystemImages.closeIcon,
             color: Constants.Colors.closeButtonColor
         )
@@ -35,7 +50,7 @@ class GameScreenVC: UIViewController {
     
     private let nextTurnButton: ButtonAssistent = {
         let button = ButtonAssistent(
-            title: Constants.Text.nextButtonTitle,
+            title: LocalizedStrings.nextButtonTitle,
             imageName: Constants.SystemImages.nextIcon,
             color: Constants.Colors.nextButtonColor
         )
@@ -121,6 +136,7 @@ class GameScreenVC: UIViewController {
     }
     
     @objc private func nextButtonTapped() {
+        guard !viewModel.isGameOver else { return }
         print("Next turn!")
         nextTurn()
     }
@@ -197,8 +213,8 @@ class GameScreenVC: UIViewController {
     private func addCellWithAppearAnimation() {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            for row in 0..<Constants.GameField.gridHeight {
-                for column in 0..<Constants.GameField.gridWidth {
+            for row in 0..<rows {
+                for column in 0..<columns {
                     gameFieldView.addCellWithAppearAnimation(row: row, column: column)
                 }
             }
@@ -206,12 +222,23 @@ class GameScreenVC: UIViewController {
     }
     
     private func nextTurn() {
+        guard !viewModel.isGameOver else { return }
         viewModel.addUnitsToBuildings()
         updateUnitsInfo()
         viewModel.toggleNextTurn()
         nextTurnButton.reloadButtonForPlayerTurn(viewModel.isMyTurn)
         viewModel.deselectAllCells()
         centerTimer.startTimer(timeInSeconds: Constants.GameLogic.timePeriod)
+    }
+    
+    private func presentGameOverIfNeeded() {
+        guard viewModel.isGameOver, !didPresentGameOver else { return }
+        didPresentGameOver = true
+        stopGameTimer()
+        
+        let gameOverVC = GameOverScreenVC()
+        gameOverVC.delegate = self
+        present(gameOverVC, animated: true)
     }
 }
 
@@ -253,8 +280,10 @@ extension GameScreenVC: GameScreenVMDelegate {
     }
     
     func didResetField() {
+        didPresentGameOver = false
         gameFieldView.resetField()
         didUpdateInfoStack()
+        addCellWithAppearAnimation()
     }
     
     func didSelectCell(at row: Int, column: Int, cellType: CellType, number: Int, isSelected: Bool) {
@@ -284,8 +313,8 @@ extension GameScreenVC: GameScreenVMDelegate {
     
     func didCompleteUnitMovement() {
         // Останавливаем анимацию на всех ячейках
-        for row in 0..<Constants.GameField.gridHeight {
-            for column in 0..<Constants.GameField.gridWidth {
+        for row in 0..<rows {
+            for column in 0..<columns {
                 if let cell = gameFieldView.getCell(at: row, column: column) {
                     cell.stopUnitMovementAnimation()
                 }
@@ -294,6 +323,7 @@ extension GameScreenVC: GameScreenVMDelegate {
         
         // После завершения перемещения обновляем счётчики
         didUpdateInfoStack()
+        presentGameOverIfNeeded()
     }
     
     func didUpdateInfoStack() {
@@ -302,11 +332,22 @@ extension GameScreenVC: GameScreenVMDelegate {
     }
 }
 
+// MARK: - GameOverScreenDelegate
+extension GameScreenVC: GameOverScreenDelegate {
+    func didTapFinishGame() {
+        dismiss(animated: true) { [weak self] in
+            DispatchQueue.main.async {
+                self?.dismiss(animated: true)
+            }
+        }
+    }
+}
+
 // MARK: - TopTimerAssistentDelegate
 extension GameScreenVC: TopTimerAssistentDelegate {
     func timerDidFinish() {
         print("GameScreenVC: Таймер завершился!")
-
+        guard !viewModel.isGameOver else { return }
         nextTurn()
     }
     
