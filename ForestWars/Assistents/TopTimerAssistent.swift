@@ -1,10 +1,3 @@
-//
-//  TopTimerAssistent.swift
-//  ForestWars
-//
-//  Created by Егор Худяев on 09.10.2025.
-//
-
 import UIKit
 
 protocol TopTimerAssistentDelegate: AnyObject {

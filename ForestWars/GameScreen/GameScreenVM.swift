@@ -1,10 +1,3 @@
-//
-//  GameScreenVM.swift
-//  ForestWars
-//
-//  Created by Егор Худяев on 06.10.2025.
-//
-
 import UIKit
 
 // MARK: - MoveResult
@@ -44,6 +37,9 @@ class GameScreenVM {
         willSet {
             print("GameScreenVM: ход \(newValue ? "игрока" : "соперника")")
         }
+        didSet {
+            saveGameState()
+        }
     }
     
     // MARK: - Initialization
@@ -67,6 +63,7 @@ class GameScreenVM {
             }
             gameField.append(rowCells)
         }
+        saveGameState()
     }
     
     /// Сброс игрового поля по правилам
@@ -84,6 +81,7 @@ class GameScreenVM {
         
         delegate?.didResetField()
         updateSelectedCellsCount()
+        saveGameState()
     }
     
     /// Обработка нажатия на ячейку
@@ -716,6 +714,10 @@ class GameScreenVM {
         default: 0
         }
     }
-}
+    
+    private func saveGameState() {
+        GameState.shared.saveGameState(gameField: gameField, isPlayerTurn: isMyTurn)
+    }
+    
 
-    //  сделать нормальное распределение строений и юнитов на поле
+}

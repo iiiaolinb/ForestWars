@@ -1,10 +1,3 @@
-//
-//  GameFieldView.swift
-//  ForestWars
-//
-//  Created by Егор Худяев on 30.09.2025.
-//
-
 import UIKit
 
 protocol GameFieldViewDelegate: AnyObject {

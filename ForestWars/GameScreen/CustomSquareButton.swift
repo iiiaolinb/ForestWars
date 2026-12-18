@@ -1,14 +1,7 @@
-//
-//  CustomSquareButton.swift
-//  ForestWars
-//
-//  Created by Егор Худяев on 30.09.2025.
-//
-
 import UIKit
 
 // MARK: - Cell Type Enum
-enum CellType {
+enum CellType: String, Codable {
     case enemy
     case ally
     case neutral
@@ -261,13 +254,13 @@ class CustomSquareButton: UIView {
     }
     
     func playDoubleTapExplosionAnimation() {
-        // 🔸 Эмиттер частиц
+        // Эмиттер частиц
         let emitter = CAEmitterLayer()
         emitter.emitterPosition = CGPoint(x: bounds.midX, y: bounds.midY)
         emitter.emitterShape = .circle
         emitter.emitterSize = CGSize(width: bounds.width * 0.1, height: bounds.height * 0.1)
         
-        // 🔸 Конфигурация частиц
+        // Конфигурация частиц
         let cell = CAEmitterCell()
         cell.contents = UIImage(systemName: "circle.fill")?.withRenderingMode(.alwaysTemplate).cgImage
         cell.birthRate = 80
@@ -283,13 +276,13 @@ class CustomSquareButton: UIView {
         emitter.emitterCells = [cell]
         layer.addSublayer(emitter)
 
-        // 🔸 Убираем слой через 0.4 сек
+        // Убираем слой через 0.4 сек
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
             emitter.birthRate = 0
             emitter.removeFromSuperlayer()
         }
 
-        // 🔸 Дополнительная короткая "вспышка" ячейки
+        // Дополнительная короткая "вспышка" ячейки
         UIView.animate(withDuration: 0.1, animations: {
             self.transform = CGAffineTransform(scaleX: 1.2, y: 1.2)
             self.backgroundColor = self.cellType.textColor.withAlphaComponent(0.3)
@@ -445,3 +438,4 @@ class CustomSquareButton: UIView {
         }
     }
 }
+
