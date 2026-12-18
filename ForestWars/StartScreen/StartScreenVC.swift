@@ -55,16 +55,32 @@ class StartScreen: UIViewController {
     
     private func setupButtons() {
         // Создаем кнопки с помощью ButtonAssistant
-        let startGameButton = ButtonAssistent(title: LocalizedStrings.startGameButtonTitle, imageName: "play.fill")
+        let startGameButton = ButtonAssistent(
+            title: LocalizedStrings.startGameButtonTitle,
+            imageName: "play.fill",
+            color: Constants.Colors.buttonBackground
+        )
         startGameButton.addTarget(self, action: #selector(startGameTapped), for: .touchUpInside)
         
-        let settingsButton = ButtonAssistent(title: LocalizedStrings.settingsTitle, imageName: "gear")
+        let settingsButton = ButtonAssistent(
+            title: LocalizedStrings.settingsTitle,
+            imageName: "gear",
+            color: Constants.Colors.buttonBackground
+        )
         settingsButton.addTarget(self, action: #selector(settingsTapped), for: .touchUpInside)
         
-        let profileButton = ButtonAssistent(title: LocalizedStrings.profileTitle, imageName: "person.fill")
+        let profileButton = ButtonAssistent(
+            title: LocalizedStrings.profileTitle,
+            imageName: "person.fill",
+            color: Constants.Colors.buttonBackground
+        )
         profileButton.addTarget(self, action: #selector(profileTapped), for: .touchUpInside)
         
-        let exitButton = ButtonAssistent(title: LocalizedStrings.exitButtonTitle, imageName: "xmark.circle.fill")
+        let exitButton = ButtonAssistent(
+            title: LocalizedStrings.exitButtonTitle,
+            imageName: "xmark.circle.fill",
+            color: Constants.Colors.buttonBackground
+        )
         exitButton.addTarget(self, action: #selector(exitTapped), for: .touchUpInside)
         
         // Создаем вертикальный стек с кнопками

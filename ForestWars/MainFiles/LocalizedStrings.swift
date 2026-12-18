@@ -19,6 +19,7 @@ enum LocalizedStrings {
     static var enemyType: String { String(localized: "cell.enemy") }
     static var allyType: String { String(localized: "cell.ally") }
     static var neutralType: String { String(localized: "cell.neutral") }
+    static var stoneType: String { String(localized: "cell.stone") }
     static var selectedState: String { String(localized: "cell.selected") }
     static var deselectedState: String { String(localized: "cell.deselected") }
     

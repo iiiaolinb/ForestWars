@@ -148,6 +148,8 @@ final class GameFieldView: UIView {
             return Constants.SystemImages.ally
         case .neutral:
             return Constants.SystemImages.neutral
+        case .stone:
+            return Constants.SystemImages.stone
         }
     }
     

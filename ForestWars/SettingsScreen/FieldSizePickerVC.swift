@@ -40,11 +40,10 @@ final class FieldSizePickerVC: HalfSheetViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        setupUI()
         selectCurrentValues()
     }
     
-    private func setupUI() {
+    override func setupContent(in contentView: UIView) {
         rowsPicker.dataSource = self
         rowsPicker.delegate = self
         columnsPicker.dataSource = self
@@ -62,18 +61,18 @@ final class FieldSizePickerVC: HalfSheetViewController {
         
         saveButton.addTarget(self, action: #selector(saveTapped), for: .touchUpInside)
         
-        view.addSubview(pickersRow)
-        view.addSubview(saveButton)
+        contentView.addSubview(pickersRow)
+        contentView.addSubview(saveButton)
         
         NSLayoutConstraint.activate([
-            pickersRow.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
-            pickersRow.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            pickersRow.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            pickersRow.topAnchor.constraint(equalTo: contentView.topAnchor),
+            pickersRow.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            pickersRow.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             
             saveButton.topAnchor.constraint(equalTo: pickersRow.bottomAnchor, constant: 12),
-            saveButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 32),
-            saveButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -32),
-            saveButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12)
+            saveButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            saveButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            saveButton.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
         ])
     }
     

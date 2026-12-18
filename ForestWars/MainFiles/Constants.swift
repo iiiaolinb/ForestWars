@@ -73,6 +73,7 @@ struct Constants {
         static let mainAlly = UIColor.systemGreen
         static let mainNeutrlal = UIColor.darkGray
         static let mainEnemy = UIColor.systemRed
+        static let mainStone = UIColor.systemBrown
         
         static let buttonBackground = UIColor.systemBlue
         static let buttonBackgroundPressed = UIColor.systemBlue.withAlphaComponent(0.7)
@@ -119,6 +120,7 @@ struct Constants {
         static let enemy = "flame.fill"
         static let ally = "leaf.fill"
         static let neutral = "questionmark.circle.fill"
+        static let stone = "mountain.2.fill"
         
         // Game buttons icons
         static let resetIcon = "arrow.clockwise"
@@ -138,12 +140,23 @@ struct Constants {
         static let enemyNumber = 30
         static let allyNumber = 30
         static let neutralNumber = 15
+        /// Сколько нейтральных клеток приходится на один камень. Камень заменяет нейтральную клетку.
+        static let neutralCellsPerStone = 5
     }
     
     // MARK: - Layout Properties
     struct Layout {
         static let stackViewSpacing: CGFloat = 20
         static let stackViewMargin: CGFloat = 20
+    }
+    
+    // MARK: - Half Sheet
+    struct HalfSheet {
+        static let heightFraction: CGFloat = 0.5
+        static let cornerRadius: CGFloat = 55
+        static let contentTopMargin: CGFloat = 50
+        static let contentHorizontalMargin: CGFloat = 20
+        static let contentBottomMargin: CGFloat = 16
     }
     
     // MARK: - Game Buttons Properties

@@ -3,10 +3,10 @@ import UIKit
 class ButtonAssistent: UIButton {
     
     // MARK: - Properties
-    private var buttonColor: UIColor?
+    private let buttonColor: UIColor
     
     // MARK: - Initialization
-    init(title: String, imageName: String, color: UIColor? = nil) {
+    init(title: String, imageName: String?, color: UIColor) {
         self.buttonColor = color
         super.init(frame: .zero)
         setupButton(title: title, imageName: imageName)
@@ -17,7 +17,7 @@ class ButtonAssistent: UIButton {
     }
     
     // MARK: - Setup
-    private func setupButton(title: String, imageName: String) {
+    private func setupButton(title: String, imageName: String?) {
         if #available(iOS 26.0, *) {
             setupGlassButton(title: title, imageName: imageName)
         } else {
@@ -31,17 +31,12 @@ class ButtonAssistent: UIButton {
     }
     
     @available(iOS 26.0, *)
-    private func setupGlassButton(title: String, imageName: String) {
+    private func setupGlassButton(title: String, imageName: String?) {
         var config = UIButton.Configuration.glass()
         config.cornerStyle = .medium
-        config.image = UIImage(systemName: imageName)
-        config.imagePlacement = .leading
-        config.imagePadding = 8
+        applyImage(imageName, to: &config)
         config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16)
-        
-        if let color = buttonColor {
-            config.background.backgroundColor = color.withAlphaComponent(0.8)
-        }
+        config.background.backgroundColor = buttonColor.withAlphaComponent(0.8)
         
         config.title = title
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
@@ -59,19 +54,12 @@ class ButtonAssistent: UIButton {
         self.configuration = config
     }
     
-    private func setupFallbackButton(title: String, imageName: String) {
+    private func setupFallbackButton(title: String, imageName: String?) {
         var config = UIButton.Configuration.filled()
         config.cornerStyle = .medium
-        config.image = UIImage(systemName: imageName)
-        config.imagePlacement = .leading
-        config.imagePadding = 8
+        applyImage(imageName, to: &config)
         config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16)
-        
-        if let color = buttonColor {
-            config.background.backgroundColor = color
-        } else {
-            config.background.visualEffect = UIBlurEffect(style: .systemUltraThinMaterial)
-        }
+        config.background.backgroundColor = buttonColor
         
         config.title = title
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
@@ -82,6 +70,13 @@ class ButtonAssistent: UIButton {
         }
         
         self.configuration = config
+    }
+    
+    private func applyImage(_ imageName: String?, to config: inout UIButton.Configuration) {
+        guard let imageName else { return }
+        config.image = UIImage(systemName: imageName)
+        config.imagePlacement = .leading
+        config.imagePadding = 8
     }
     
     //MARK: - Public

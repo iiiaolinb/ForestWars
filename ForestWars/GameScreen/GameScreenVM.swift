@@ -56,17 +56,7 @@ class GameScreenVM {
     /// Инициализация игрового поля по правилам
     func initializeGameField() {
         print("GameScreenVM: Инициализация игрового поля...")
-        gameField = []
-        
-        for row in 0..<gridHeight {
-            var rowCells: [GameCell] = []
-            for column in 0..<gridWidth {
-                let cell = createCellForPosition(row: row, column: column)
-                rowCells.append(cell)
-                updateDelegateForCell(cell, row: row, column: column)
-            }
-            gameField.append(rowCells)
-        }
+        generateField()
         saveGameState()
     }
     
@@ -74,14 +64,7 @@ class GameScreenVM {
     func resetField() {
         print("GameScreenVM: Сброс игрового поля...")
         deselectAllCells()
-        
-        for row in 0..<gridHeight {
-            for column in 0..<gridWidth {
-                let cell = createCellForPosition(row: row, column: column)
-                gameField[row][column] = cell
-                updateDelegateForCell(cell, row: row, column: column)
-            }
-        }
+        generateField()
         
         isGameOver = false
         delegate?.didResetField()
@@ -98,6 +81,8 @@ class GameScreenVM {
         let cell = gameField[row][column]
         let hasSelectedCells = getSelectedCellsCount() > 0
         
+        // Камень — помеха: его нельзя выбрать и нельзя захватить
+        guard cell.type != .stone else { return }
         // Если ячейка neutral и нет выделенных ячеек - не разрешаем нажатие
         guard !(cell.type == .neutral && !hasSelectedCells) else { return }
         //если на ячейке нет юнитов, то ее нельзя выделить
@@ -135,6 +120,7 @@ class GameScreenVM {
     func cellDoubleTapped(at row: Int, column: Int) {
         guard !isGameOver else { return }
         guard isValidTurnsCell(row: row, column: column) else { return }
+        guard getCell(at: row, column: column)?.type != .stone else { return }
         upgradeBuildings(in: row, column: column)
         delegate?.didStartDoubleTapExplosionAnimation(at: row, column: column)
         delegate?.didUpdateInfoStack()
@@ -204,6 +190,8 @@ class GameScreenVM {
             return LocalizedStrings.allyType
         case .neutral:
             return LocalizedStrings.neutralType
+        case .stone:
+            return LocalizedStrings.stoneType
         }
     }
     
@@ -309,6 +297,83 @@ class GameScreenVM {
     }
     
     // MARK: - Private Methods
+    
+    private func generateField() {
+        gameField = (0..<gridHeight).map { row in
+            (0..<gridWidth).map { column in
+                createCellForPosition(row: row, column: column)
+            }
+        }
+        placeStones()
+        
+        for row in 0..<gridHeight {
+            for column in 0..<gridWidth {
+                updateDelegateForCell(gameField[row][column], row: row, column: column)
+            }
+        }
+    }
+    
+    /// Камни заменяют часть нейтральных клеток и не стоят вплотную, в том числе по диагонали
+    private func placeStones() {
+        let cellsPerStone = Constants.CellType.neutralCellsPerStone
+        guard cellsPerStone > 0 else { return }
+        
+        let neutralPositions = neutralCellPositions()
+        let targetCount = neutralPositions.count / cellsPerStone
+        guard targetCount > 0 else { return }
+        
+        var bestPlacement: [(row: Int, column: Int)] = []
+        for _ in 0..<30 {
+            let placement = stonePlacement(from: neutralPositions.shuffled(), limit: targetCount)
+            if placement.count > bestPlacement.count {
+                bestPlacement = placement
+            }
+            if bestPlacement.count == targetCount { break }
+        }
+        
+        for position in bestPlacement {
+            gameField[position.row][position.column] = makeStoneCell()
+        }
+    }
+    
+    private func neutralCellPositions() -> [(row: Int, column: Int)] {
+        var positions: [(row: Int, column: Int)] = []
+        for row in 0..<gridHeight {
+            for column in 0..<gridWidth where gameField[row][column].type == .neutral {
+                positions.append((row: row, column: column))
+            }
+        }
+        return positions
+    }
+    
+    private func stonePlacement(
+        from candidates: [(row: Int, column: Int)],
+        limit: Int
+    ) -> [(row: Int, column: Int)] {
+        var placed: [(row: Int, column: Int)] = []
+        for candidate in candidates {
+            guard placed.count < limit else { break }
+            let touchesStone = placed.contains { stonesTouch($0, candidate) }
+            if !touchesStone {
+                placed.append(candidate)
+            }
+        }
+        return placed
+    }
+    
+    private func stonesTouch(_ lhs: (row: Int, column: Int), _ rhs: (row: Int, column: Int)) -> Bool {
+        abs(lhs.row - rhs.row) <= 1 && abs(lhs.column - rhs.column) <= 1
+    }
+    
+    private func makeStoneCell() -> GameCell {
+        GameCell(
+            type: .stone,
+            number: 0,
+            buildings: 0,
+            imageName: Constants.SystemImages.stone,
+            isSelected: false
+        )
+    }
     
     /// Создание новой ячейки по координатам с учётом правил
     private func createCellForPosition(row: Int, column: Int) -> GameCell {
@@ -454,6 +519,8 @@ class GameScreenVM {
             return Constants.CellType.allyNumber
         case .neutral:
             return Int.random(in: 1...99)
+        case .stone:
+            return 0
         }
     }
     
@@ -465,6 +532,8 @@ class GameScreenVM {
             return Constants.SystemImages.ally
         case .neutral:
             return Constants.SystemImages.neutral
+        case .stone:
+            return Constants.SystemImages.stone
         }
     }
     
@@ -485,6 +554,7 @@ class GameScreenVM {
         
         for (neighborRow, neighborColumn) in neighbors {
             let neighborCell = gameField[neighborRow][neighborColumn]
+            guard neighborCell.type != .stone else { continue }
             let neighborUnitCount = getUnitCount(from: neighborCell.number)
             
             // Выделяем соседнюю ячейку только если количество юнитов меньше или равно центральной
@@ -558,8 +628,8 @@ class GameScreenVM {
         case (.enemy, .ally), (.enemy, .neutral), (.ally, .enemy), (.ally, .neutral):
             // Если переходим в ячейку другого типа - вычитаем юнитов
             return max(0, sourceUnits - targetUnits)
-        case (.neutral, _):
-            // Нейтральные ячейки не могут быть источником перемещения
+        case (.neutral, _), (.stone, _), (_, .stone):
+            // Нейтральные клетки не ходят, камень захватить нельзя
             return targetUnits
         }
     }
@@ -590,6 +660,7 @@ class GameScreenVM {
         
         let sourceCell = gameField[sourceRow][sourceColumn]
         let targetCell = gameField[targetRow][targetColumn]
+        guard sourceCell.type != .stone, targetCell.type != .stone else { return }
         
         let sourceUnits = getUnitCount(from: sourceCell.number)
         let targetUnits = getUnitCount(from: targetCell.number)
@@ -657,7 +728,7 @@ class GameScreenVM {
     
     /// Захват чужого строения любого уровня сбрасывает его до 0. Своя клетка уровень не меняет.
     private func buildingsAfterMove(from sourceType: CellType, to target: GameCell) -> Int {
-        let capturesOpponent = sourceType != target.type && target.type != .neutral
+        let capturesOpponent = sourceType != target.type && target.type != .neutral && target.type != .stone
         if capturesOpponent {
             return 0
         }
@@ -675,6 +746,7 @@ class GameScreenVM {
         guard isValidPosition(row: row, column: column) else { return }
         
         let cell = gameField[row][column]
+        guard cell.type != .stone else { return }
         
         // Вычисляем итоговое количество юнитов
         let newBuildingsLevel = max(0, min(cell.buildings + 1, 2))

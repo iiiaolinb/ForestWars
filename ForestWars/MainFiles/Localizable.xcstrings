@@ -57,6 +57,13 @@
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "ВЫБРАНА" } }
       }
     },
+    "cell.stone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stone" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Камень" } }
+      }
+    },
     "error.gameNotReady" : {
       "extractionState" : "manual",
       "localizations" : {

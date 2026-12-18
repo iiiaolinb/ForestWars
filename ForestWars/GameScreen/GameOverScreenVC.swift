@@ -41,20 +41,15 @@ final class GameOverScreenVC: HalfSheetViewController {
         return stack
     }()
     
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        setupUI()
-    }
-    
-    private func setupUI() {
+    override func setupContent(in contentView: UIView) {
         finishButton.addTarget(self, action: #selector(finishTapped), for: .touchUpInside)
         
-        view.addSubview(contentStack)
+        contentView.addSubview(contentStack)
         
         NSLayoutConstraint.activate([
-            contentStack.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor),
-            contentStack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 32),
-            contentStack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -32)
+            contentStack.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            contentStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            contentStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
         ])
     }
     

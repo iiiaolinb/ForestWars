@@ -5,6 +5,7 @@ enum CellType: String, Codable {
     case enemy
     case ally
     case neutral
+    case stone
     
     var textColor: UIColor {
         switch self {
@@ -14,7 +15,13 @@ enum CellType: String, Codable {
             return Constants.Colors.mainAlly
         case .neutral:
             return Constants.Colors.mainNeutrlal
+        case .stone:
+            return Constants.Colors.mainStone
         }
+    }
+    
+    var showsUnitCount: Bool {
+        self != .stone
     }
 }
 
@@ -184,6 +191,7 @@ class CustomSquareButton: UIView {
     }
 
     @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
+        guard cellType != .stone else { return }
         if gesture.state == .ended {
             if let timer = singleTapTimer {
                 // Второй тап произошёл до таймера → двойное нажатие
@@ -204,6 +212,7 @@ class CustomSquareButton: UIView {
     
     // MARK: - Actions
     @objc private func handleLongPress(_ gesture: UILongPressGestureRecognizer) {
+        guard cellType != .stone else { return }
         switch gesture.state {
         case .began:
             startShakingAnimation()
@@ -222,7 +231,7 @@ class CustomSquareButton: UIView {
     
     // MARK: - Public Methods
     func setNumber(_ number: Int) {
-        numberLabel.text = String(number)
+        numberLabel.text = cellType.showsUnitCount ? String(number) : nil
     }
     
     func setBuidings(_ number: Int) {
@@ -300,7 +309,7 @@ class CustomSquareButton: UIView {
     }
     
     private func buttonDoubleTapped() {
-        guard cellType != .neutral else { return }
+        guard cellType != .neutral, cellType != .stone else { return }
         delegate?.customSquareButtonDoubleTapped(self)
     }
     
@@ -357,10 +366,26 @@ class CustomSquareButton: UIView {
                 // Картинка полупрозрачная
                 self.centerImageView.alpha = Constants.Image.normalAlpha
             }
+            self.applyCenterImageStyle()
+        }
+    }
+    
+    private func applyCenterImageStyle() {
+        if cellType == .stone {
+            centerImageView.tintColor = Constants.Colors.mainStone
+            centerImageView.alpha = 1
+        } else {
+            centerImageView.tintColor = Constants.Image.tintColor
+            centerImageView.alpha = isSelected ? Constants.Image.selectedAlpha : Constants.Image.normalAlpha
         }
     }
     
     private func updateTextAndBuildingColor() {
+        numberLabel.isHidden = !cellType.showsUnitCount
+        if !cellType.showsUnitCount {
+            numberLabel.text = nil
+        }
+        applyCenterImageStyle()
         numberLabel.textColor = cellType.textColor
         buildingImageView1.tintColor = cellType.textColor
         buildingImageView2.tintColor = cellType.textColor
